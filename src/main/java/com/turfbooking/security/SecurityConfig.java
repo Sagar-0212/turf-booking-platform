@@ -30,27 +30,43 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+
+                // CORS ENABLED (for React frontend localhost:5173)
+                .cors(cors -> {})
+
+                // Disable CSRF
                 .csrf(AbstractHttpConfigurer::disable)
 
+                // Stateless JWT session
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
 
+                // API authorization rules
                 .authorizeHttpRequests(auth -> auth
+
+                        // Public auth APIs
                         .requestMatchers("/api/auth/**").permitAll()
+
+                        // Public GET APIs
                         .requestMatchers(HttpMethod.GET, "/api/turfs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/slots/**").permitAll()
+
+                        // Swagger APIs
                         .requestMatchers(
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html"
                         ).permitAll()
 
+                        // Everything else needs authentication
                         .anyRequest().authenticated()
                 )
 
+                // Authentication provider
                 .authenticationProvider(authenticationProvider())
 
+                // JWT filter before username/password filter
                 .addFilterBefore(
                         jwtFilter,
                         UsernamePasswordAuthenticationFilter.class
@@ -61,6 +77,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider() {
+
         DaoAuthenticationProvider authProvider =
                 new DaoAuthenticationProvider();
 
@@ -74,6 +91,7 @@ public class SecurityConfig {
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration config
     ) throws Exception {
+
         return config.getAuthenticationManager();
     }
 
